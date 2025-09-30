@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الطلبات الشخصي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+            direction: rtl;
+            text-align: right;
+        }
+        
+        /* صفحة تسجيل الدخول */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: right;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-green {
+            background-color: #2ecc71;
+        }
+        
+        .btn-green:hover {
+            background-color: #27ae60;
+        }
+        
+        .switch-form {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .switch-form a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .switch-form a:hover {
+            text-decoration: underline;
+        }
+        
+        /* الصفحة الرئيسية */
+        .main-container {
+            display: none;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .search-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-radius: 8px;
+            padding: 10px 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .search-box input {
+            border: none;
+            outline: none;
+            flex: 1;
+            padding: 8px;
+            font-size: 16px;
+            text-align: right;
+        }
+        
+        .search-box select {
+            border: none;
+            outline: none;
+            padding: 8px;
+            font-size: 16px;
+            background-color: transparent;
+            cursor: pointer;
+            text-align: right;
+        }
+        
+        .search-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            padding: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+            position: relative;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            height: 50px;
+            vertical-align: middle;
+        }
+        
+        /* تحديد عرض الأعمدة */
+        th:nth-child(1), td:nth-child(1) { /* زر الحفظ */
+            min-width: 80px;
+            max-width: 100px;
+        }
+        
+        th:nth-child(2), td:nth-child(2) { /* إسم العميل */
+            min-width: 120px;
+            max-width: 150px;
+        }
+        
+        th:nth-child(3), td:nth-child(3) { /* الرقم التسلسلي */
+            min-width: 180px;
+            max-width: 220px;
+        }
+        
+        th:nth-child(4), td:nth-child(4) { /* موديل الجهاز */
+            min-width: 120px;
+            max-width: 150px;
+        }
+        
+        th:nth-child(5), td:nth-child(5) { /* المبلغ */
+            min-width: 150px;
+            max-width: 200px;
+        }
+        
+        th:nth-child(6), td:nth-child(6) { /* تاريخ الإستلام */
+            min-width: 120px;
+            max-width: 140px;
+        }
+        
+        th:nth-child(7), td:nth-child(7) { /* السولد */
+            min-width: 100px;
+            max-width: 120px;
+        }
+        
+        th:nth-child(8), td:nth-child(8) { /* نوع الفاتوره */
+            min-width: 100px;
+            max-width: 120px;
+        }
+        
+        th:nth-child(9), td:nth-child(9) { /* تحديثات الطلب */
+            min-width: 120px;
+            max-width: 150px;
+        }
+        
+        th:nth-child(10), td:nth-child(10) { /* تاريخ رفع الطلب */
+            min-width: 120px;
+            max-width: 140px;
+        }
+        
+        th:nth-child(11), td:nth-child(11) { /* أسم مقدم الطلب */
+            min-width: 120px;
+            max-width: 150px;
+        }
+        
+        th:nth-child(12), td:nth-child(12) { /* الإيميل للطلب */
+            min-width: 200px;
+            max-width: 250px;
+        }
+        
+        th:nth-child(13), td:nth-child(13) { /* رقم Case ID */
+            min-width: 120px;
+            max-width: 150px;
+        }
+        
+        th:nth-child(14), td:nth-child(14) { /* ملاحظات */
+            min-width: 100px;
+            max-width: 120px;
+        }
+        
+        th:nth-child(15), td:nth-child(15) { /* الملفات */
+            min-width: 100px;
+            max-width: 120px;
+        }
+        
+        th:nth-child(16), td:nth-child(16) { /* إضافة خلية */
+            min-width: 80px;
+            max-width: 100px;
+        }
+        
+        .custom-th {
+            min-width: 120px;
+            max-width: 150px;
+        }
+        
+        .custom-td {
+            min-width: 120px;
+            max-width: 150px;
+        }
+        
+        th {
+            background-color: #34495e;
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .file-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-label {
+            background-color: #3498db;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .file-label:hover {
+            background-color: #2980b9;
+        }
+        
+        .download-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .amount-cell, .sold-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            position: relative;
+        }
+        
+        .cell-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .cell-input {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+        
+        .cell-colors {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        
+        .color-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease;
+        }
+        
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-green {
+            background-color: #2ecc71;
+        }
+        
+        .color-red {
+            background-color: #e74c3c;
+        }
+        
+        .cell-red {
+            background-color: #ffebee !important;
+        }
+        
+        .cell-green {
+            background-color: #e8f5e9 !important;
+        }
+        
+        .delete-cell-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+            margin-right: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .delete-cell-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .add-row-section {
+            padding: 20px;
+            text-align: center;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+        }
+        
+        .serial-green {
+            background-color: #2ecc71 !important;
+            color: white;
+        }
+        
+        .serial-red {
+            background-color: #e74c3c !important;
+            color: white;
+        }
+        
+        .serial-blue {
+            background-color: #3498db !important;
+            color: white;
+        }
+        
+        .serial-yellow {
+            background-color: #f1c40f !important;
+            color: #333;
+        }
+        
+        .row-green {
+            background-color: #d5f4e6 !important;
+        }
+        
+        .row-green td:not(.amount-cell, .sold-cell) {
+            background-color: #d5f4e6 !important;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: right;
+            direction: rtl;
+            font-size: 14px;
+            height: 34px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* مودال الملاحظات */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            position: relative;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        
+        .modal-header h2 {
+            color: #2c3e50;
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .modal-body textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: right;
+            direction: rtl;
+            resize: vertical;
+        }
+        
+        .modal-body textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .notes-btn {
+            background-color: #9b59b6;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .notes-btn:hover {
+            background-color: #8e44ad;
+        }
+        
+        .save-btn {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .save-btn:hover {
+            background-color: #229954;
+        }
+        
+        .add-cell-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .add-cell-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        @media (max-width: 768px) {
+            .search-section {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 6px 4px;
+                height: 40px;
+            }
+            
+            .search-btn {
+                font-size: 14px;
+                padding: 8px 15px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 20px;
+            }
+            
+            .color-btn {
+                width: 20px;
+                height: 20px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- صفحة تسجيل الدخول -->
+    <div id="loginPage" class="login-container">
+        <div class="login-header">
+            <h1><i class="fas fa-clipboard-list"></i> نظام إدارة الطلبات</h1>
+            <p>تسجيل الدخول إلى حسابك</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">البريد الإلكتروني</label>
+                <input type="email" id="loginEmail" required>
+                <div class="error-message" id="loginEmailError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">كلمة المرور</label>
+                <input type="password" id="loginPassword" required>
+                <div class="error-message" id="loginPasswordError"></div>
+            </div>
+            
+            <button type="submit" class="btn">تسجيل الدخول</button>
+        </form>
+        
+        <div class="switch-form">
+            <p>ليس لديك حساب؟ <a href="#" id="showRegister">إنشاء حساب جديد</a></p>
+        </div>
+    </div>
+    
+    <!-- صفحة إنشاء حساب -->
+    <div id="registerPage" class="login-container" style="display: none;">
+        <div class="login-header">
+            <h1><i class="fas fa-user-plus"></i> إنشاء حساب جديد</h1>
+            <p>املأ البيانات لإنشاء حسابك</p>
+        </div>
+        
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="registerName">الاسم الكامل</label>
+                <input type="text" id="registerName" required>
+                <div class="error-message" id="registerNameError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="registerEmail">البريد الإلكتروني</label>
+                <input type="email" id="registerEmail" required>
+                <div class="error-message" id="registerEmailError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="registerPassword">كلمة المرور</label>
+                <input type="password" id="registerPassword" required>
+                <div class="error-message" id="registerPasswordError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="registerConfirmPassword">تأكيد كلمة المرور</label>
+                <input type="password" id="registerConfirmPassword" required>
+                <div class="error-message" id="registerConfirmPasswordError"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-green">إنشاء حساب</button>
+        </form>
+        
+        <div class="switch-form">
+            <p>لديك حساب بالفعل؟ <a href="#" id="showLogin">تسجيل الدخول</a></p>
+        </div>
+    </div>
+    
+    <!-- الصفحة الرئيسية -->
+    <div id="mainPage" class="main-container">
+        <div class="header">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar"></div>
+                <div>
+                    <h3 id="userName"></h3>
+                    <p id="userEmail"></p>
+                </div>
+            </div>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+            </button>
+        </div>
+        
+        <div class="container">
+            <div class="search-section">
+                <div class="search-box">
+                    <button class="search-btn btn-red" id="offBtn">OFF</button>
+                    <button class="search-btn" id="searchBtn">بحث</button>
+                    <input type="text" id="searchSerial" placeholder="أدخل الرقم التسلسلي للبحث">
+                </div>
+                
+                <div class="search-box">
+                    <button class="search-btn" id="applyStatusBtn">تطبيق</button>
+                    <select id="statusSelect">
+                        <option value="">اختر الحالة</option>
+                        <option value="open">تم الفتح</option>
+                        <option value="rejected">تم الرفض</option>
+                        <option value="delete">قيد الحذف</option>
+                        <option value="ready">جاهز للرفع</option>
+                    </select>
+                    <input type="text" id="statusSerial" placeholder="أدخل الرقم التسلسلي">
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead id="tableHead">
+                        <tr>
+                            <th>حفظ</th>
+                            <th>إسم العميل</th>
+                            <th>الرقم التسلسلي</th>
+                            <th>موديل الجهاز</th>
+                            <th>المبلغ</th>
+                            <th>تاريخ الإستلام</th>
+                            <th>السولد</th>
+                            <th>نوع الفاتوره</th>
+                            <th>تحديثات الطلب</th>
+                            <th>تاريخ رفع الطلب</th>
+                            <th>أسم مقدم الطلب</th>
+                            <th>الإيميل للطلب</th>
+                            <th>رقم Case ID</th>
+                            <th>ملاحظات</th>
+                            <th>الملفات</th>
+                            <th>إضافة خلية</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- الصفوف ستضاف هنا ديناميكياً -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="add-row-section">
+                <button class="btn btn-green" id="addRowBtn">
+                    <i class="fas fa-plus"></i> إضافة سطر جديد
+                </button>
+                <div style="margin-top: 15px;">
+                    <button class="search-btn btn-blue" id="addMultipleBtn">إضافة متعددة</button>
+                    <input type="number" id="rowCount" min="1" max="10" value="1" style="width: 60px; padding: 5px; margin-left: 10px;">
+                    <label for="rowCount">عدد الصفوف:</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مودال الملاحظات -->
+    <div id="notesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>الملاحظات</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <textarea id="notesTextarea" placeholder="أدخل الملاحظات هنا..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="saveNotesBtn">حفظ</button>
+                <button class="btn btn-red" id="cancelNotesBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مودال إضافة خلية جديدة -->
+    <div id="addCellModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة خلية جديدة</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="cellName">اسم الخلية</label>
+                    <input type="text" id="cellName" placeholder="أدخل اسم الخلية">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" id="addCellConfirmBtn">إضافة</button>
+                <button class="btn btn-red" id="addCellCancelBtn">إلغاء</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        // نظام إدارة المستخدمين والبيانات
+        class UserManager {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('users')) || [];
+                this.currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+                this.tableData = JSON.parse(localStorage.getItem('tableData')) || {};
+                this.customColumns = JSON.parse(localStorage.getItem('customColumns')) || {};
+            }
+            
+            // تسجيل مستخدم جديد
+            register(name, email, password) {
+                // التحقق من وجود البريد الإلكتروني
+                if (this.users.find(user => user.email === email)) {
+                    throw new Error('البريد الإلكتروني مستخدم بالفعل');
+                }
+                
+                const user = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password: this.hashPassword(password),
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.users.push(user);
+                this.saveUsers();
+                
+                // إنشاء مساحة تخزين للجداول للمستخدم الجديد
+                this.tableData[user.id] = [];
+                this.customColumns[user.id] = [];
+                this.saveTableData();
+                this.saveCustomColumns();
+                
+                return user;
+            }
+            
+            // تسجيل الدخول
+            login(email, password) {
+                const user = this.users.find(u => u.email === email);
+                
+                if (!user) {
+                    throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+                }
+                
+                if (user.password !== this.hashPassword(password)) {
+                    throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+                }
+                
+                this.currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                return user;
+            }
+            
+            // تسجيل الخروج
+            logout() {
+                this.currentUser = null;
+                localStorage.removeItem('currentUser');
+            }
+            
+            // حفظ بيانات المستخدمين
+            saveUsers() {
+                localStorage.setItem('users', JSON.stringify(this.users));
+            }
+            
+            // حفظ بيانات الجداول
+            saveTableData() {
+                localStorage.setItem('tableData', JSON.stringify(this.tableData));
+            }
+            
+            // حفظ الأعمدة المخصصة
+            saveCustomColumns() {
+                localStorage.setItem('customColumns', JSON.stringify(this.customColumns));
+            }
+            
+            // تشفير كلمة المرور (بسيط للتطبيق المحلي)
+            hashPassword(password) {
+                return btoa(password); // Base64 encoding (للتطوير فقط)
+            }
+            
+            // الحصول على بيانات الجداول للمستخدم الحالي
+            getUserTableData() {
+                if (!this.currentUser) return [];
+                return this.tableData[this.currentUser.id] || [];
+            }
+            
+            // حفظ بيانات الجداول للمستخدم الحالي
+            saveUserTableData(data) {
+                if (!this.currentUser) return;
+                this.tableData[this.currentUser.id] = data;
+                this.saveTableData();
+            }
+            
+            // الحصول على الأعمدة المخصصة للمستخدم الحالي
+            getUserCustomColumns() {
+                if (!this.currentUser) return [];
+                return this.customColumns[this.currentUser.id] || [];
+            }
+            
+            // حفظ الأعمدة المخصصة للمستخدم الحالي
+            saveUserCustomColumns(data) {
+                if (!this.currentUser) return;
+                this.customColumns[this.currentUser.id] = data;
+                this.saveCustomColumns();
+            }
+        }
+        
+        // إنشاء مدير المستخدمين
+        const userManager = new UserManager();
+        
+        // عناصر الصفحة
+        const loginPage = document.getElementById('loginPage');
+        const registerPage = document.getElementById('registerPage');
+        const mainPage = document.getElementById('mainPage');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const showRegister = document.getElementById('showRegister');
+        const showLogin = document.getElementById('showLogin');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        // عناصر الجدول
+        const tableBody = document.getElementById('tableBody');
+        const tableHead = document.getElementById('tableHead');
+        const addRowBtn = document.getElementById('addRowBtn');
+        const addMultipleBtn = document.getElementById('addMultipleBtn');
+        const rowCountInput = document.getElementById('rowCount');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchSerial = document.getElementById('searchSerial');
+        const offBtn = document.getElementById('offBtn');
+        const statusSerial = document.getElementById('statusSerial');
+        const statusSelect = document.getElementById('statusSelect');
+        const applyStatusBtn = document.getElementById('applyStatusBtn');
+        const notification = document.getElementById('notification');
+        
+        // عناصر مودال الملاحظات
+        const notesModal = document.getElementById('notesModal');
+        const notesTextarea = document.getElementById('notesTextarea');
+        const saveNotesBtn = document.getElementById('saveNotesBtn');
+        const cancelNotesBtn = document.getElementById('cancelNotesBtn');
+        const closeBtn = document.querySelector('.close');
+        
+        // عناصر مودال إضافة خلية
+        const addCellModal = document.getElementById('addCellModal');
+        const cellNameInput = document.getElementById('cellName');
+        const addCellConfirmBtn = document.getElementById('addCellConfirmBtn');
+        const addCellCancelBtn = document.getElementById('addCellCancelBtn');
+        const addCellCloseBtn = addCellModal.querySelector('.close');
+        
+        let currentNotesCell = null;
+        let currentAddCellRow = null;
+        
+        // التحقق من وجود مستخدم مسجل دخوله
+        if (userManager.currentUser) {
+            showMainPage();
+        }
+        
+        // عرض صفحة تسجيل الدخول
+        function showLoginPage() {
+            loginPage.style.display = 'block';
+            registerPage.style.display = 'none';
+            mainPage.style.display = 'none';
+        }
+        
+        // عرض صفحة إنشاء حساب
+        function showRegisterPage() {
+            loginPage.style.display = 'none';
+            registerPage.style.display = 'block';
+            mainPage.style.display = 'none';
+        }
+        
+        // عرض الصفحة الرئيسية
+        function showMainPage() {
+            loginPage.style.display = 'none';
+            registerPage.style.display = 'none';
+            mainPage.style.display = 'block';
+            
+            // عرض معلومات المستخدم
+            const user = userManager.currentUser;
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userEmail').textContent = user.email;
+            document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+            
+            // تحميل بيانات الجداول
+            loadTableData();
+        }
+        
+        // تبديل إلى صفحة إنشاء حساب
+        showRegister.addEventListener('click', function(e) {
+            e.preventDefault();
+            showRegisterPage();
+        });
+        
+        // تبديل إلى صفحة تسجيل الدخول
+        showLogin.addEventListener('click', function(e) {
+            e.preventDefault();
+            showLoginPage();
+        });
+        
+        // تسجيل الدخول
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                userManager.login(email, password);
+                showNotification('تم تسجيل الدخول بنجاح');
+                showMainPage();
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+        
+        // إنشاء حساب جديد
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            // التحقق من تطابق كلمات المرور
+            if (password !== confirmPassword) {
+                showNotification('كلمات المرور غير متطابقة', 'error');
+                return;
+            }
+            
+            try {
+                userManager.register(name, email, password);
+                showNotification('تم إنشاء الحساب بنجاح');
+                showLoginPage();
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+        
+        // تسجيل الخروج
+        logoutBtn.addEventListener('click', function() {
+            userManager.logout();
+            showNotification('تم تسجيل الخروج بنجاح');
+            showLoginPage();
+        });
+        
+        // تحميل بيانات الجداول
+        function loadTableData() {
+            const data = userManager.getUserTableData();
+            const customColumns = userManager.getUserCustomColumns();
+            tableBody.innerHTML = '';
+            
+            // إضافة الأعمدة المخصصة إلى العنوان
+            updateTableHeader(customColumns);
+            
+            data.forEach(rowData => {
+                const row = createRowFromData(rowData, customColumns);
+                tableBody.appendChild(row);
+            });
+            
+            if (data.length === 0) {
+                addRow(); // إضافة صف فارغ إذا لم تكن هناك بيانات
+            }
+        }
+        
+        // تحديث عنوان الجدول
+        function updateTableHeader(customColumns) {
+            const headerRow = tableHead.querySelector('tr');
+            
+            // إزالة الأعمدة المخصصة القديمة
+            const oldCustomHeaders = headerRow.querySelectorAll('.custom-header');
+            oldCustomHeaders.forEach(header => header.remove());
+            
+            // إضافة الأعمدة المخصصة الجديدة
+            customColumns.forEach((column, index) => {
+                const th = document.createElement('th');
+                th.className = 'custom-header custom-th';
+                th.innerHTML = `${column.name} <button class="delete-cell-btn" data-column-name="${column.name}"><i class="fas fa-trash"></i></button>`;
+                headerRow.insertBefore(th, headerRow.children[headerRow.children.length - 2]);
+            });
+        }
+        
+        // حفظ بيانات الجداول
+        function saveTableData() {
+            const rows = tableBody.querySelectorAll('tr');
+            const data = [];
+            
+            rows.forEach(row => {
+                const rowData = {
+                    id: row.getAttribute('data-id') || Date.now() + Math.random(),
+                    customerName: row.querySelector('td:nth-child(2) input')?.value || '',
+                    serialNumber: row.querySelector('td:nth-child(3) input')?.value || '',
+                    deviceModel: row.querySelector('td:nth-child(4) input')?.value || '',
+                    amount: row.querySelector('td:nth-child(5) .form-control')?.value || '',
+                    receiptDate: row.querySelector('td:nth-child(6) input')?.value || '',
+                    sold: row.querySelector('td:nth-child(7) .form-control')?.value || '',
+                    invoiceType: row.querySelector('td:nth-child(8) input')?.value || '',
+                    updates: row.querySelector('td:nth-child(9) input')?.value || '',
+                    requestDate: row.querySelector('td:nth-child(10) input')?.value || '',
+                    requesterName: row.querySelector('td:nth-child(11) input')?.value || '',
+                    email: row.querySelector('td:nth-child(12) input')?.value || '',
+                    caseId: row.querySelector('td:nth-child(13) input')?.value || '',
+                    notes: row.querySelector('td:nth-child(14) .notes-btn')?.getAttribute('data-notes') || '',
+                    fileName: row.querySelector('td:nth-child(15) .file-label')?.textContent || '',
+                    fileData: row.querySelector('td:nth-child(15) .download-btn')?.getAttribute('data-file') || '',
+                    amountColor: row.querySelector('td:nth-child(5)')?.className.includes('cell-red') ? 'red' : 
+                                   row.querySelector('td:nth-child(5)')?.className.includes('cell-green') ? 'green' : '',
+                    customCells: []
+                };
+                
+                // إضافة الخلايا المخصصة
+                const customCells = row.querySelectorAll('.custom-cell');
+                customCells.forEach(cell => {
+                    const cellName = cell.getAttribute('data-cell-name');
+                    const cellValue = cell.querySelector('input')?.value || '';
+                    rowData.customCells.push({ name: cellName, value: cellValue });
+                });
+                
+                data.push(rowData);
+            });
+            
+            userManager.saveUserTableData(data);
+        }
+        
+        // إنشاء صف من البيانات
+        function createRowFromData(rowData, customColumns) {
+            const row = document.createElement('tr');
+            row.setAttribute('data-id', rowData.id);
+            
+            // إنشاء الخلايا
+            const cell1 = createSaveCell();
+            const cell2 = createCell('input', { type: 'text', value: rowData.customerName, placeholder: 'اسم العميل' });
+            const cell3 = createCell('input', { type: 'text', value: rowData.serialNumber, placeholder: 'الرقم التسلسلي' });
+            const cell4 = createCell('input', { type: 'text', value: rowData.deviceModel, placeholder: 'موديل الجهاز' });
+            const cell5 = createAmountCell(rowData.amount, rowData.amountColor);
+            const cell6 = createCell('input', { type: 'date', value: rowData.receiptDate });
+            const cell7 = createSoldCell(rowData.sold);
+            const cell8 = createCell('input', { type: 'text', value: rowData.invoiceType, placeholder: 'نوع الفاتورة' });
+            const cell9 = createCell('input', { type: 'text', value: rowData.updates, placeholder: 'تحديثات' });
+            const cell10 = createCell('input', { type: 'date', value: rowData.requestDate });
+            const cell11 = createCell('input', { type: 'text', value: rowData.requesterName, placeholder: 'اسم مقدم الطلب' });
+            const cell12 = createCell('input', { type: 'email', value: rowData.email, placeholder: 'الإيميل' });
+            const cell13 = createCell('input', { type: 'text', value: rowData.caseId, placeholder: 'Case ID' });
+            const cell14 = createNotesCell(rowData.notes);
+            const cell15 = createFileCell(rowData.fileName, rowData.fileData);
+            const cell16 = createAddCellCell();
+            
+            // إضافة الخلايا إلى الصف
+            row.appendChild(cell1);
+            row.appendChild(cell2);
+            row.appendChild(cell3);
+            row.appendChild(cell4);
+            row.appendChild(cell5);
+            row.appendChild(cell6);
+            row.appendChild(cell7);
+            row.appendChild(cell8);
+            row.appendChild(cell9);
+            row.appendChild(cell10);
+            row.appendChild(cell11);
+            row.appendChild(cell12);
+            row.appendChild(cell13);
+            row.appendChild(cell14);
+            row.appendChild(cell15);
+            row.appendChild(cell16);
+            
+            // إضافة الخلايا المخصصة إذا وجدت
+            if (rowData.customCells && rowData.customCells.length > 0) {
+                rowData.customCells.forEach(customCell => {
+                    const newCell = createCustomCell(customCell.name, customCell.value);
+                    row.insertBefore(newCell, cell16);
+                });
+            }
+            
+            return row;
+        }
+        
+        // إضافة صف واحد جديد
+        addRowBtn.addEventListener('click', function() {
+            try {
+                addRow();
+                showNotification('تمت إضافة سطر جديد بنجاح');
+            } catch (error) {
+                showNotification('حدث خطأ: ' + error.message, 'error');
+            }
+        });
+        
+        // إضافة صفوف متعددة
+        addMultipleBtn.addEventListener('click', function() {
+            try {
+                const count = parseInt(rowCountInput.value) || 1;
+                for (let i = 0; i < count; i++) {
+                    addRow();
+                }
+                showNotification(`تمت إضافة ${count} صفوف جديدة بنجاح`);
+            } catch (error) {
+                showNotification('حدث خطأ: ' + error.message, 'error');
+            }
+        });
+        
+        // دالة إضافة صف جديد
+        function addRow() {
+            const row = document.createElement('tr');
+            row.setAttribute('data-id', Date.now() + Math.random());
+            
+            // إنشاء الخلايا
+            const cell1 = createSaveCell();
+            const cell2 = createCell('input', { type: 'text', placeholder: 'اسم العميل' });
+            const cell3 = createCell('input', { type: 'text', placeholder: 'الرقم التسلسلي' });
+            const cell4 = createCell('input', { type: 'text', placeholder: 'موديل الجهاز' });
+            const cell5 = createAmountCell();
+            const cell6 = createCell('input', { type: 'date' });
+            const cell7 = createSoldCell();
+            const cell8 = createCell('input', { type: 'text', placeholder: 'نوع الفاتورة' });
+            const cell9 = createCell('input', { type: 'text', placeholder: 'تحديثات' });
+            const cell10 = createCell('input', { type: 'date' });
+            const cell11 = createCell('input', { type: 'text', placeholder: 'اسم مقدم الطلب' });
+            const cell12 = createCell('input', { type: 'email', placeholder: 'الإيميل' });
+            const cell13 = createCell('input', { type: 'text', placeholder: 'Case ID' });
+            const cell14 = createNotesCell();
+            const cell15 = createFileCell();
+            const cell16 = createAddCellCell();
+            
+            // إضافة الخلايا إلى الصف
+            row.appendChild(cell1);
+            row.appendChild(cell2);
+            row.appendChild(cell3);
+            row.appendChild(cell4);
+            row.appendChild(cell5);
+            row.appendChild(cell6);
+            row.appendChild(cell7);
+            row.appendChild(cell8);
+            row.appendChild(cell9);
+            row.appendChild(cell10);
+            row.appendChild(cell11);
+            row.appendChild(cell12);
+            row.appendChild(cell13);
+            row.appendChild(cell14);
+            row.appendChild(cell15);
+            row.appendChild(cell16);
+            
+            tableBody.appendChild(row);
+            
+            // حفظ التغييرات تلقائياً عند إدخال البيانات
+            const inputs = row.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('change', saveTableData);
+            });
+        }
+        
+        // دالة إنشاء خلية الحفظ
+        function createSaveCell() {
+            const cell = document.createElement('td');
+            
+            const saveBtn = document.createElement('button');
+            saveBtn.className = 'save-btn';
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> حفظ';
+            
+            saveBtn.addEventListener('click', function() {
+                saveTableData();
+                showNotification('تم حفظ بيانات السطر بنجاح');
+            });
+            
+            cell.appendChild(saveBtn);
+            
+            return cell;
+        }
+        
+        // دالة إنشاء خلية
+        function createCell(type, attributes = {}) {
+            const cell = document.createElement('td');
+            
+            if (type === 'input') {
+                const input = document.createElement('input');
+                Object.keys(attributes).forEach(attr => {
+                    input.setAttribute(attr, attributes[attr]);
+                });
+                input.className = 'form-control';
+                cell.appendChild(input);
+            }
+            
+            return cell;
+        }
+        
+        // دالة إنشاء خلية المبلغ
+        function createAmountCell(value = '', color = '') {
+            const cell = document.createElement('td');
+            cell.className = 'amount-cell';
+            if (color === 'red') cell.classList.add('cell-red');
+            if (color === 'green') cell.classList.add('cell-green');
+            
+            const container = document.createElement('div');
+            container.className = 'cell-container';
+            
+            const inputContainer = document.createElement('div');
+            inputContainer.className = 'cell-input';
+            
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.placeholder = 'المبلغ';
+            input.className = 'form-control';
+            if (value) input.value = value;
+            
+            inputContainer.appendChild(input);
+            
+            const colorsContainer = document.createElement('div');
+            colorsContainer.className = 'cell-colors';
+            
+            const greenBtn = document.createElement('div');
+            greenBtn.className = 'color-btn color-green';
+            greenBtn.innerHTML = '<i class="fas fa-check"></i>';
+            greenBtn.title = 'موافق';
+            
+            const redBtn = document.createElement('div');
+            redBtn.className = 'color-btn color-red';
+            redBtn.innerHTML = '<i class="fas fa-times"></i>';
+            redBtn.title = 'مرفوض';
+            
+            // معالجة الضغط على الزر الأخضر
+            greenBtn.addEventListener('click', function() {
+                cell.classList.remove('cell-red');
+                cell.classList.add('cell-green');
+                saveTableData();
+            });
+            
+            // معالجة الضغط على الزر الأحمر
+            redBtn.addEventListener('click', function() {
+                cell.classList.remove('cell-green');
+                cell.classList.add('cell-red');
+                saveTableData();
+            });
+            
+            colorsContainer.appendChild(greenBtn);
+            colorsContainer.appendChild(redBtn);
+            
+            container.appendChild(inputContainer);
+            container.appendChild(colorsContainer);
+            
+            cell.appendChild(container);
+            
+            return cell;
+        }
+        
+        // دالة إنشاء خلية السولد
+        function createSoldCell(value = '') {
+            const cell = document.createElement('td');
+            cell.className = 'sold-cell';
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = 'السولد';
+            input.className = 'form-control';
+            if (value) input.value = value;
+            
+            cell.appendChild(input);
+            
+            return cell;
+        }
+        
+        // دالة إنشاء خلية الملاحظات
+        function createNotesCell(notes = '') {
+            const cell = document.createElement('td');
+            
+            const notesBtn = document.createElement('button');
+            notesBtn.className = 'notes-btn';
+            notesBtn.innerHTML = '<i class="fas fa-sticky-note"></i> ملاحظات';
+            if (notes) {
+                notesBtn.setAttribute('data-notes', notes);
+            }
+            
+            notesBtn.addEventListener('click', function() {
+                currentNotesCell = this;
+                notesTextarea.value = this.getAttribute('data-notes') || '';
+                notesModal.style.display = 'block';
+            });
+            
+            cell.appendChild(notesBtn);
+            
+            return cell;
+        }
+        
+        // دالة إنشاء خلية الملفات
+        function createFileCell(fileName = '', fileData = '') {
+            const cell = document.createElement('td');
+            cell.className = 'file-cell';
+            
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.className = 'file-input';
+            fileInput.accept = '.pdf,image/*';
+            
+            const fileLabel = document.createElement('label');
+            fileLabel.className = 'file-label';
+            if (fileName) {
+                fileLabel.innerHTML = `<i class="fas fa-file"></i> ${fileName.substring(0, 15)}${fileName.length > 15 ? '...' : ''}`;
+            } else {
+                fileLabel.innerHTML = '<i class="fas fa-upload"></i> تحميل ملف';
+            }
+            
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-btn';
+            downloadBtn.innerHTML = '<i class="fas fa-download"></i> تحميل';
+            if (fileData) {
+                downloadBtn.style.display = 'flex';
+                downloadBtn.setAttribute('data-file', fileData);
+                downloadBtn.setAttribute('data-filename', fileName);
+            }
+            
+            // إنشاء معرّف فريد للملف
+            const fileId = 'file_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            fileInput.id = fileId;
+            fileLabel.setAttribute('for', fileId);
+            
+            // معالجة تحميل الملف
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const fileName = this.files[0].name;
+                    fileLabel.innerHTML = `<i class="fas fa-file"></i> ${fileName.substring(0, 15)}${fileName.length > 15 ? '...' : ''}`;
+                    downloadBtn.style.display = 'flex';
+                    
+                    // حفظ الملف في الذاكرة (محاكاة)
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        downloadBtn.setAttribute('data-file', e.target.result);
+                        downloadBtn.setAttribute('data-filename', fileName);
+                        saveTableData();
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            
+            // معالجة تنزيل الملف
+            downloadBtn.addEventListener('click', function() {
+                const fileData = this.getAttribute('data-file');
+                const fileName = this.getAttribute('data-filename');
+                
+                if (fileData && fileName) {
+                    const a = document.createElement('a');
+                    a.href = fileData;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    showNotification('جاري تحميل الملف');
+                }
+            });
+            
+            cell.appendChild(fileInput);
+            cell.appendChild(fileLabel);
+            cell.appendChild(downloadBtn);
+            
+            return cell;
+        }
+        
+        // دالة إنشاء خلية إضافة خلية
+        function createAddCellCell() {
+            const cell = document.createElement('td');
+            
+            const addCellBtn = document.createElement('button');
+            addCellBtn.className = 'add-cell-btn';
+            addCellBtn.innerHTML = '<i class="fas fa-plus"></i> إضافة';
+            
+            addCellBtn.addEventListener('click', function() {
+                currentAddCellRow = this.closest('tr');
+                addCellModal.style.display = 'block';
+            });
+            
+            cell.appendChild(addCellBtn);
+            
+            return cell;
+        }
+        
+        // دالة إنشاء خلية مخصصة
+        function createCustomCell(name, value = '') {
+            const cell = document.createElement('td');
+            cell.className = 'custom-cell custom-td';
+            cell.setAttribute('data-cell-name', name);
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = value;
+            input.placeholder = name;
+            input.className = 'form-control';
+            
+            cell.appendChild(input);
+            
+            return cell;
+        }
+        
+        // البحث عن الرقم التسلسلي
+        searchBtn.addEventListener('click', function() {
+            const serial = searchSerial.value.trim();
+            if (!serial) {
+                showNotification('الرجاء إدخال رقم تسلسلي للبحث', 'error');
+                return;
+            }
+            
+            const rows = tableBody.querySelectorAll('tr');
+            let found = false;
+            
+            rows.forEach(row => {
+                const serialCell = row.querySelector('td:nth-child(3) input');
+                if (serialCell && serialCell.value.trim() === serial) {
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    row.style.backgroundColor = '#fff9c4';
+                    found = true;
+                    
+                    setTimeout(() => {
+                        row.style.backgroundColor = '';
+                    }, 3000);
+                }
+            });
+            
+            if (!found) {
+                showNotification('لم يتم العثور على الرقم التسلسلي', 'error');
+            }
+        });
+        
+        // زر OFF
+        offBtn.addEventListener('click', function() {
+            const serial = searchSerial.value.trim();
+            if (!serial) {
+                showNotification('الرجاء إدخال رقم تسلسلي أولاً', 'error');
+                return;
+            }
+            
+            const rows = tableBody.querySelectorAll('tr');
+            rows.forEach(row => {
+                const serialCell = row.querySelector('td:nth-child(3) input');
+                if (serialCell && serialCell.value.trim() === serial) {
+                    row.classList.add('row-green');
+                    
+                    // إزالة اللون الأخضر بعد 5 ثواني
+                    setTimeout(() => {
+                        row.classList.remove('row-green');
+                    }, 5000);
+                }
+            });
+            
+            showNotification('تم تطبيق حالة OFF بنجاح');
+        });
+        
+        // تطبيق الحالة
+        applyStatusBtn.addEventListener('click', function() {
+            const serial = statusSerial.value.trim();
+            const status = statusSelect.value;
+            
+            if (!serial) {
+                showNotification('الرجاء إدخال رقم تسلسلي', 'error');
+                return;
+            }
+            
+            if (!status) {
+                showNotification('الرجاء اختيار حالة', 'error');
+                return;
+            }
+            
+            const rows = tableBody.querySelectorAll('tr');
+            let found = false;
+            
+            rows.forEach(row => {
+                const serialCell = row.querySelector('td:nth-child(3)');
+                if (serialCell) {
+                    const input = serialCell.querySelector('input');
+                    if (input && input.value.trim() === serial) {
+                        found = true;
+                        
+                        // إزالة جميع فئات الحالة أولاً
+                        serialCell.classList.remove('serial-green', 'serial-red', 'serial-blue', 'serial-yellow');
+                        
+                        // إضافة فئة الحالة الجديدة
+                        switch(status) {
+                            case 'open':
+                                serialCell.classList.add('serial-green');
+                                break;
+                            case 'rejected':
+                                serialCell.classList.add('serial-red');
+                                break;
+                            case 'delete':
+                                serialCell.classList.add('serial-blue');
+                                break;
+                            case 'ready':
+                                serialCell.classList.add('serial-yellow');
+                                break;
+                        }
+                    }
+                }
+            });
+            
+            if (found) {
+                showNotification('تم تحديث الحالة بنجاح');
+            } else {
+                showNotification('لم يتم العثور على الرقم التسلسلي', 'error');
+            }
+        });
+        
+        // معالجة مودال الملاحظات
+        saveNotesBtn.addEventListener('click', function() {
+            if (currentNotesCell) {
+                const notes = notesTextarea.value;
+                currentNotesCell.setAttribute('data-notes', notes);
+                saveTableData();
+                notesModal.style.display = 'none';
+                showNotification('تم حفظ الملاحظات بنجاح');
+            }
+        });
+        
+        cancelNotesBtn.addEventListener('click', function() {
+            notesModal.style.display = 'none';
+        });
+        
+        closeBtn.addEventListener('click', function() {
+            notesModal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', function(event) {
+            if (event.target === notesModal) {
+                notesModal.style.display = 'none';
+            }
+        });
+        
+        // معالجة مودال إضافة خلية
+        addCellConfirmBtn.addEventListener('click', function() {
+            const cellName = cellNameInput.value.trim();
+            
+            if (!cellName) {
+                showNotification('الرجاء إدخال اسم الخلية', 'error');
+                return;
+            }
+            
+            if (currentAddCellRow) {
+                // إضافة الخلية للصف
+                const newCell = createCustomCell(cellName);
+                const lastCell = currentAddCellRow.querySelector('td:last-child');
+                currentAddCellRow.insertBefore(newCell, lastCell);
+                
+                // إضافة العمود للعنوان
+                const headerRow = tableHead.querySelector('tr');
+                const newHeader = document.createElement('th');
+                newHeader.className = 'custom-header custom-th';
+                newHeader.innerHTML = `${cellName} <button class="delete-cell-btn" data-column-name="${cellName}"><i class="fas fa-trash"></i></button>`;
+                headerRow.insertBefore(newHeader, headerRow.children[headerRow.children.length - 2]);
+                
+                // حفظ الأعمدة المخصصة
+                const customColumns = userManager.getUserCustomColumns();
+                if (!customColumns.find(col => col.name === cellName)) {
+                    customColumns.push({ name: cellName });
+                    userManager.saveUserCustomColumns(customColumns);
+                }
+                
+                saveTableData();
+                addCellModal.style.display = 'none';
+                cellNameInput.value = '';
+                showNotification('تمت إضافة الخلية بنجاح');
+            }
+        });
+        
+        addCellCancelBtn.addEventListener('click', function() {
+            addCellModal.style.display = 'none';
+            cellNameInput.value = '';
+        });
+        
+        addCellCloseBtn.addEventListener('click', function() {
+            addCellModal.style.display = 'none';
+            cellNameInput.value = '';
+        });
+        
+        window.addEventListener('click', function(event) {
+            if (event.target === addCellModal) {
+                addCellModal.style.display = 'none';
+                cellNameInput.value = '';
+            }
+        });
+        
+        // معالجة حذف الخلية المخصصة
+        document.addEventListener('click', function(event) {
+            if (event.target.closest('.delete-cell-btn')) {
+                const deleteBtn = event.target.closest('.delete-cell-btn');
+                const columnName = deleteBtn.getAttribute('data-column-name');
+                
+                if (confirm(`هل أنت متأكد من حذف خلية "${columnName}"؟`)) {
+                    // حذف العمود من العنوان
+                    const headerRow = tableHead.querySelector('tr');
+                    const headers = headerRow.querySelectorAll('.custom-header');
+                    headers.forEach(header => {
+                        if (header.textContent.includes(columnName)) {
+                            header.remove();
+                        }
+                    });
+                    
+                    // حذف الخلية من جميع الصفوف
+                    const rows = tableBody.querySelectorAll('tr');
+                    rows.forEach(row => {
+                        const cells = row.querySelectorAll('.custom-cell');
+                        cells.forEach(cell => {
+                            if (cell.getAttribute('data-cell-name') === columnName) {
+                                cell.remove();
+                            }
+                        });
+                    });
+                    
+                    // حذف العمود من الأعمدة المخصصة
+                    const customColumns = userManager.getUserCustomColumns();
+                    const updatedColumns = customColumns.filter(col => col.name !== columnName);
+                    userManager.saveUserCustomColumns(updatedColumns);
+                    
+                    saveTableData();
+                    showNotification('تم حذف الخلية بنجاح');
+                }
+            }
+        });
+        
+        // دالة عرض الإشعارات
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = 'notification';
+            
+            if (type === 'error') {
+                notification.style.backgroundColor = '#e74c3c';
+            } else {
+                notification.style.backgroundColor = '#2ecc71';
+            }
+            
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
